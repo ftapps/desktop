@@ -412,6 +412,16 @@ Application::Application(int &argc, char **argv)
     connect(&_singleApp, &KDSingleApplication::messageReceived, this, &Application::slotParseMessage);
 #endif
 
+    if (AccountSetupCommandLineManager::instance()->isCommandLineParsed()) {
+        _folderManager.reset(new FolderMan);
+        AccountSetupCommandLineManager::instance()->setupAccountFromCommandLine();
+        _quitInstance = true;
+    }
+    AccountSetupCommandLineManager::destroy();
+    if (_quitInstance) {
+        return;
+    }
+
     // create accounts and folders from a legacy desktop client or from the current config file
     setupAccountsAndFolders();
 
